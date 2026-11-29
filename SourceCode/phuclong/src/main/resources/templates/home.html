@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phúc Long Coffee &amp; Tea</title>
+    <link rel="stylesheet" th:href="@{/css/home.css(v=2)}">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <div class="header-container">
+
+        <a href="/" class="logo">
+            <span class="logo-main">PHÚC LONG</span>
+            <span class="logo-sub">COFFEE &amp; TEA</span>
+        </a>
+
+        <nav class="navigation">
+            <a href="/" class="active">TRANG CHỦ</a>
+            <a href="/products">THỰC ĐƠN</a>
+            <a href="#about">VỀ CHÚNG TÔI</a>
+            <a href="#stores">CỬA HÀNG</a>
+        </nav>
+
+        <div class="header-actions">
+            <button class="icon-button" aria-label="Tìm kiếm">⌕</button>
+            <a th:href="@{/login}" sec:authorize="isAnonymous()" class="account-link">Đăng nhập</a>
+            <a th:href="@{/register}" sec:authorize="isAnonymous()" class="account-link">Đăng ký</a>
+            <a th:href="@{/staff/dashboard}"
+               sec:authorize="hasAnyRole('EMPLOYEE', 'MANAGER', 'ADMIN')"
+               class="account-link">Quản lý POS</a>
+            <span sec:authorize="isAuthenticated()" class="account-link"
+                  th:text="${staffName != null ? staffName : currentUsername}">Tài khoản</span>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="account-link" style="background:none;border:0;color:var(--primary);">Đăng xuất</button>
+            </form>
+            <a href="/cart" class="cart-link">
+                Giỏ hàng <span class="cart-count">0</span>
+            </a>
+        </div>
+
+    </div>
+</header>
+
+
+<main>
+
+    <!-- HERO BANNER -->
+    <section class="hero">
+        <div class="hero-content">
+            <p class="hero-subtitle">PHÚC LONG COFFEE &amp; TEA</p>
+            <h1>HƯƠNG VỊ<br>ĐẬM CHẤT RIÊNG</h1>
+            <p class="hero-description">
+                Tinh hoa trà và cà phê Việt Nam,
+                mang đến trải nghiệm hương vị đặc biệt.
+            </p>
+            <a href="/products" class="primary-button">KHÁM PHÁ THỰC ĐƠN</a>
+        </div>
+
+        <div class="hero-visual">
+            <div class="hero-circle"></div>
+            <div class="hero-label">THE ART OF<br>TEA &amp; COFFEE</div>
+        </div>
+    </section>
+
+
+    <!-- CATEGORY -->
+    <section class="category-section">
+        <div class="section-heading">
+            <p class="section-subtitle">KHÁM PHÁ</p>
+            <h2>DANH MỤC SẢN PHẨM</h2>
+            <div class="heading-line"></div>
+        </div>
+
+        <div class="category-list">
+            <a th:each="category : ${categories}"
+               href="/products"
+               class="category-item">
+                <div class="category-icon">✦</div>
+                <h3 th:text="${category.categoryName}">Danh mục</h3>
+                <span>KHÁM PHÁ →</span>
+            </a>
+        </div>
+    </section>
+
+
+    <!-- FEATURED PRODUCTS -->
+    <section class="products-section">
+        <div class="section-heading">
+            <p class="section-subtitle">HƯƠNG VỊ ĐẶC TRƯNG</p>
+            <h2>SẢN PHẨM NỔI BẬT</h2>
+            <div class="heading-line"></div>
+        </div>
+
+        <div class="product-list">
+            <article class="product-card" th:each="product : ${featuredProducts}">
+                <div class="product-image">
+                    <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                         th:src="${product.imageUrl}"
+                         th:alt="${product.productName}">
+                    <div th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                         class="product-placeholder">PHÚC LONG</div>
+                </div>
+                <div class="product-info">
+                    <h3 th:text="${product.productName}">Tên sản phẩm</h3>
+                    <p class="product-price">
+                        <span th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')}"></span> đ
+                    </p>
+                    <a href="/products" class="product-link">KHÁM PHÁ SẢN PHẨM</a>
+                </div>
+            </article>
+
+            <p class="empty-products" th:if="${#lists.isEmpty(featuredProducts)}">
+                Hiện chưa có sản phẩm.
+            </p>
+        </div>
+
+        <div class="view-all">
+            <a href="/products" class="outline-button">XEM TẤT CẢ SẢN PHẨM</a>
+        </div>
+    </section>
+
+
+    <!-- ABOUT -->
+    <section class="about-section" id="about">
+        <div class="about-content">
+            <p class="section-subtitle">CÂU CHUYỆN THƯƠNG HIỆU</p>
+            <h2>TINH HOA TỪ<br>TRÀ VÀ CÀ PHÊ VIỆT</h2>
+            <p>
+                Phúc Long mang đến những trải nghiệm hương vị
+                trà và cà phê với sự chú trọng vào chất lượng,
+                nguyên liệu và phong cách phục vụ.
+            </p>
+            <a href="#stores" class="primary-button">TÌM HIỂU THÊM</a>
+        </div>
+
+        <div class="about-decoration">
+            <span>PHÚC LONG</span>
+            <span>EST. 1968</span>
+        </div>
+    </section>
+
+</main>
+
+
+<!-- FOOTER -->
+<footer class="footer" id="stores">
+    <div class="footer-container">
+
+        <div class="footer-brand">
+            <h2>PHÚC LONG</h2>
+            <p class="brand-tagline">COFFEE &amp; TEA</p>
+            <p class="brand-desc">Hương vị trà và cà phê Việt Nam.</p>
+        </div>
+
+        <div class="footer-column">
+            <h3>VỀ CHÚNG TÔI</h3>
+            <a href="#about">Giới thiệu</a>
+            <a href="#stores">Hệ thống cửa hàng</a>
+            <a href="#about">Liên hệ</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>HỖ TRỢ</h3>
+            <a href="#">Chính sách mua hàng</a>
+            <a href="#">Chính sách bảo mật</a>
+            <a href="#">Câu hỏi thường gặp</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>KẾT NỐI</h3>
+            <a href="#">Facebook</a>
+            <a href="#">Instagram</a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        © 2026 PHÚC LONG COFFEE &amp; TEA
+    </div>
+</footer>
+
+<script th:src="@{/js/home.js}"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:fragment="layout(pageTitle, activeMenu, content)">
 <head>
     <meta charset="UTF-8">
@@ -65,6 +66,7 @@
             </a>
 
             <a th:href="@{/staff/history}"
+               sec:authorize="hasAnyRole('MANAGER', 'ADMIN')"
                class="menu-link"
                th:classappend="${activeMenu == 'reports'} ? ' active' : ''">
                 <i class="fa-solid fa-chart-column"></i>
@@ -91,10 +93,12 @@
             </button>
         </div>
 
-        <a th:href="@{/logout}" class="logout-link">
-            <i class="fa-solid fa-right-from-bracket"></i>
-            Đăng xuất
-        </a>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" class="logout-link" style="background:none;border:0;width:100%;text-align:left;">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Đăng xuất
+            </button>
+        </form>
     </aside>
 
     <!-- ==================================================
@@ -150,9 +154,8 @@
                 <a th:href="@{/staff/profile}" class="user-profile">
                     <div class="user-avatar">NV</div>
                     <div class="user-details">
-                        <strong th:text="${staffName != null ? staffName : 'Nhân viên'}">Nhân viên
-                        </strong>
-                        <small>Nhân viên cửa hàng</small>
+                        <strong th:text="${staffName != null ? staffName : 'Nhân viên'}">Nhân viên</strong>
+                        <small th:text="${staffRoleDesc != null ? staffRoleDesc : 'Nhân viên cửa hàng'}">Nhân viên cửa hàng</small>
                     </div>
                 </a>
 

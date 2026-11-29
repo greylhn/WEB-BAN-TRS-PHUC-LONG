@@ -2,6 +2,7 @@
 package com.phuclong.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Nationalized;
 import java.time.LocalDateTime;
 
 @Entity
@@ -24,7 +25,8 @@ public class User {
     @Column(name = "password", nullable = false)
     private String password;
 
-    @Column(name = "full_name", nullable = false)
+    @Nationalized
+    @Column(name = "full_name", nullable = false, length = 150)
     private String fullName;
 
     @Column(name = "email", unique = true)

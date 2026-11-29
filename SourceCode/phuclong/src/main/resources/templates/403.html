@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Không có quyền truy cập | Phúc Long</title>
+    <link rel="stylesheet" th:href="@{/css/home.css(v=2)}">
+    <style>
+        .denied-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: #f5f2e9;
+            text-align: center;
+        }
+        .denied-card {
+            max-width: 460px;
+            background: #fff;
+            border: 1px solid #e6e2d8;
+            border-radius: 12px;
+            padding: 40px 32px;
+        }
+        .denied-code {
+            font-size: 54px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .denied-card h1 {
+            font-size: 22px;
+            color: #292929;
+            margin: 10px 0 12px;
+        }
+        .denied-card p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .denied-actions {
+            margin-top: 24px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+<main class="denied-page">
+    <div class="denied-card">
+        <div class="denied-code">403</div>
+        <h1>Bạn không có quyền truy cập</h1>
+        <p>Tài khoản của bạn không được phân quyền để xem trang hoặc thực hiện chức năng này.</p>
+        <div class="denied-actions">
+            <a th:href="@{/}" class="primary-button" style="margin-top:0;">VỀ TRANG CHỦ</a>
+            <a th:href="@{/staff/dashboard}"
+               sec:authorize="hasAnyRole('EMPLOYEE', 'MANAGER', 'ADMIN')"
+               class="outline-button">VỀ TRANG NHÂN VIÊN</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>
