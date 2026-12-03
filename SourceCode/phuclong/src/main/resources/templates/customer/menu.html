@@ -158,10 +158,10 @@
                     <!-- THÔNG TIN SẢN PHẨM -->
                     <div class="menu-product-info">
 
-                        <span class="menu-product-category"
-                              th:text="${category.categoryName}">
-                            Danh mục
-                        </span>
+    <span class="menu-product-category"
+          th:text="${category.categoryName}">
+        Danh mục
+    </span>
 
                         <h3 th:text="${product.productName}">
                             Tên sản phẩm
@@ -174,13 +174,14 @@
 
                         <div class="menu-product-bottom">
 
-                            <span class="menu-product-price">
+        <span class="menu-product-price"
+              th:text="${#numbers.formatDecimal(
+                  product.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">
+        </span>
 
-                                <span th:text="${#numbers.formatDecimal(
-                                    product.price, 0, 'POINT', 0, 'COMMA')}">
-                                </span> đ
-
-                            </span>
+                            <button type="button" class="add-to-cart-button">
+                                <span>+</span> Thêm vào giỏ
+                            </button>
 
                         </div>
 

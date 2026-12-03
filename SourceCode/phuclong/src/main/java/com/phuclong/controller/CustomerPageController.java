@@ -47,4 +47,8 @@ public class CustomerPageController {
 
         return "customer/menu";
     }
+    @GetMapping("/cart")
+    public String cart() {
+        return "customer/cart";
+    }
 }
