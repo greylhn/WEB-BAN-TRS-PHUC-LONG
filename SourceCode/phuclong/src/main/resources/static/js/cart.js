@@ -345,8 +345,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     checkoutButton.addEventListener("click", function () {
 
-        cartMessage.textContent =
-            "Chức năng thanh toán đang được phát triển.";
+        const cart = getCart();
+
+        if (cart.length === 0) {
+            cartMessage.textContent =
+                "Giỏ hàng của bạn đang trống.";
+            return;
+        }
+
+        window.location.href = "/checkout";
     });
 
     // ĐỒNG BỘ GIỎ HÀNG GIỮA CÁC TAB

@@ -51,4 +51,9 @@ public class CustomerPageController {
     public String cart() {
         return "customer/cart";
     }
+    // TRANG THANH TOÁN
+    @GetMapping("/checkout")
+    public String checkout() {
+        return "customer/checkout";
+    }
 }

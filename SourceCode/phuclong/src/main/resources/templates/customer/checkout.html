@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Thanh toán | Phúc Long Coffee &amp; Tea</title>
+
+    <link rel="stylesheet" th:href="@{/css/home.css(v=2)}">
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <div class="header-container">
+
+        <a href="/" class="logo">
+            <span class="logo-main">PHÚC LONG</span>
+            <span class="logo-sub">COFFEE &amp; TEA</span>
+        </a>
+
+        <nav class="navigation">
+            <a href="/">TRANG CHỦ</a>
+            <a href="/products">THỰC ĐƠN</a>
+            <a href="/#about">VỀ CHÚNG TÔI</a>
+            <a href="/#stores">CỬA HÀNG</a>
+        </nav>
+
+        <a href="/cart" class="cart-link">
+            Giỏ hàng
+            <span id="cartCount" class="cart-count">0</span>
+        </a>
+
+    </div>
+</header>
+
+<main class="checkout-page">
+
+    <!-- BANNER -->
+    <section class="checkout-banner">
+
+        <p>PHÚC LONG COFFEE &amp; TEA</p>
+
+        <h1>THANH TOÁN ĐƠN HÀNG</h1>
+
+        <span>Hoàn tất đơn hàng và tận hưởng hương vị yêu thích</span>
+
+    </section>
+
+    <section class="checkout-wrapper">
+
+        <!-- TIẾN TRÌNH -->
+        <div class="checkout-progress">
+
+            <a href="/cart" class="checkout-step completed">
+                ✓ Giỏ hàng
+            </a>
+
+            <span>→</span>
+
+            <div class="checkout-step active">
+                2. Thanh toán
+            </div>
+
+            <span>→</span>
+
+            <div class="checkout-step">
+                3. Hoàn tất
+            </div>
+
+        </div>
+
+        <form id="checkoutForm" novalidate>
+
+            <div class="checkout-layout">
+
+                <!-- THÔNG TIN GIAO HÀNG -->
+                <section class="checkout-panel">
+
+                    <h2>Thông tin giao hàng</h2>
+
+                    <p class="checkout-subtitle">
+                        Vui lòng nhập đầy đủ thông tin nhận hàng.
+                    </p>
+
+                    <!-- HỌ VÀ TÊN -->
+                    <div class="checkout-form-group">
+
+                        <label for="customerName">
+                            Họ và tên <span>*</span>
+                        </label>
+
+                        <input type="text"
+                               id="customerName"
+                               name="customerName"
+                               placeholder="Ví dụ: Nguyễn Văn An"
+                               autocomplete="name"
+                               maxlength="100"
+                               aria-describedby="customerNameError"
+                               required>
+
+                        <small id="customerNameError"
+                               class="field-error"></small>
+
+                    </div>
+
+                    <!-- SỐ ĐIỆN THOẠI -->
+                    <div class="checkout-form-group">
+
+                        <label for="phone">
+                            Số điện thoại <span>*</span>
+                        </label>
+
+                        <input type="tel"
+                               id="phone"
+                               name="phone"
+                               placeholder="Ví dụ: 0901234567"
+                               autocomplete="tel"
+                               maxlength="15"
+                               aria-describedby="phoneError"
+                               required>
+
+                        <small id="phoneError"
+                               class="field-error"></small>
+
+                    </div>
+
+                    <!-- ĐỊA CHỈ GIAO HÀNG -->
+                    <div class="checkout-form-group">
+
+                        <label for="deliveryAddress">
+                            Địa chỉ giao hàng <span>*</span>
+                        </label>
+
+                        <textarea id="deliveryAddress"
+                                  name="deliveryAddress"
+                                  rows="3"
+                                  maxlength="255"
+                                  autocomplete="street-address"
+                                  placeholder="Số nhà, tên đường, phường/xã, tỉnh/thành phố"
+                                  aria-describedby="deliveryAddressError"
+                                  required></textarea>
+
+                        <small id="deliveryAddressError"
+                               class="field-error"></small>
+
+                    </div>
+
+                    <!-- GHI CHÚ -->
+                    <div class="checkout-form-group">
+
+                        <label for="note">
+                            Ghi chú đơn hàng
+                        </label>
+
+                        <textarea id="note"
+                                  name="note"
+                                  rows="3"
+                                  maxlength="500"
+                                  placeholder="Ít đá, ít đường hoặc ghi chú khác..."></textarea>
+
+                        <small id="noteError"
+                               class="field-error"></small>
+
+                    </div>
+
+                    <!-- PHƯƠNG THỨC THANH TOÁN -->
+                    <div class="checkout-payment">
+
+                        <h2>Phương thức thanh toán</h2>
+
+                        <label class="payment-option">
+
+                            <input type="radio"
+                                   name="paymentMethod"
+                                   value="COD"
+                                   checked>
+
+                            <div>
+                                <strong>Thanh toán khi nhận hàng</strong>
+
+                                <p>
+                                    Thanh toán bằng tiền mặt khi nhận đơn hàng.
+                                </p>
+                            </div>
+
+                        </label>
+
+                    </div>
+
+                </section>
+
+                <!-- THÔNG TIN ĐƠN HÀNG -->
+                <aside class="checkout-panel checkout-summary">
+
+                    <h2>Đơn hàng của bạn</h2>
+
+                    <p id="checkoutQuantity"
+                       class="checkout-subtitle">
+                        0 sản phẩm
+                    </p>
+
+                    <div id="checkoutItems"></div>
+
+                    <div id="checkoutEmpty" hidden>
+
+                        <p>Giỏ hàng của bạn đang trống.</p>
+
+                        <a href="/products">
+                            Khám phá thực đơn
+                        </a>
+
+                    </div>
+
+                    <div class="checkout-summary-row">
+
+                        <span>Tạm tính</span>
+
+                        <strong id="checkoutSubtotal">
+                            0 đ
+                        </strong>
+
+                    </div>
+
+                    <div class="checkout-summary-row">
+
+                        <span>Phí giao hàng</span>
+
+                        <span>Tính sau</span>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="checkout-summary-row checkout-total">
+
+                        <span>Tổng tạm tính</span>
+
+                        <strong id="checkoutTotal">
+                            0 đ
+                        </strong>
+
+                    </div>
+
+                    <button type="submit"
+                            id="placeOrderButton"
+                            class="cart-primary-button">
+                        ĐẶT HÀNG
+                    </button>
+
+                    <p id="checkoutMessage"
+                       role="status"
+                       aria-live="polite"></p>
+
+                    <a href="/cart"
+                       class="checkout-back">
+                        ← Quay lại giỏ hàng
+                    </a>
+
+                </aside>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+
+    <div class="footer-container">
+
+        <div class="footer-brand">
+            <h2>PHÚC LONG</h2>
+            <p class="brand-tagline">COFFEE &amp; TEA</p>
+            <p>Hương vị trà và cà phê Việt Nam.</p>
+        </div>
+
+        <div class="footer-column">
+            <h3>VỀ CHÚNG TÔI</h3>
+            <a href="/#about">Giới thiệu</a>
+            <a href="/#stores">Hệ thống cửa hàng</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>HỖ TRỢ</h3>
+            <p>Chính sách mua hàng</p>
+            <p>Câu hỏi thường gặp</p>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        © 2026 PHÚC LONG COFFEE &amp; TEA
+    </div>
+
+</footer>
+
+<script th:src="@{/js/checkout.js}"></script>
+
+</body>
+</html>
