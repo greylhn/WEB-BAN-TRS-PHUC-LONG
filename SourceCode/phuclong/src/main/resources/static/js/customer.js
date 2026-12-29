@@ -1,4 +1,155 @@
-document.addEventListener("DOMContentLoaded", function () {
+// ==============================
+// LẤY DANH SÁCH SẢN PHẨM TỪ API
+// ==============================
+
+async function fetchProducts() {
+
+    const response = await fetch("/api/products", {
+        method: "GET",
+        headers: {
+            "Accept": "application/json"
+        }
+    });
+
+    // Kiểm tra phản hồi từ server
+    if (!response.ok || response.redirected) {
+        throw new Error(
+            "Không thể tải danh sách sản phẩm."
+        );
+    }
+
+    // Chuyển dữ liệu JSON thành mảng JavaScript
+    const products = await response.json();
+
+    // Kiểm tra định dạng dữ liệu
+    if (!Array.isArray(products)) {
+        throw new Error(
+            "Dữ liệu sản phẩm không hợp lệ."
+        );
+    }
+
+    return products;
+}
+// ==============================
+// TẠO THẺ SẢN PHẨM
+// ==============================
+
+function createProductCard(product) {
+
+    // Tạo khung sản phẩm
+    const card = document.createElement("article");
+
+    card.className = "menu-product-card";
+
+    // Lưu thông tin phục vụ giỏ hàng và tìm kiếm
+    card.dataset.id = product.productId;
+    card.dataset.name = product.productName;
+    card.dataset.category = product.categoryId;
+    card.dataset.price = product.price;
+
+    // Tạo cấu trúc giao diện
+    card.innerHTML = `
+
+        <div class="menu-product-image">
+            <img loading="lazy">
+        </div>
+
+        <div class="menu-product-info">
+
+            <span class="menu-product-category"></span>
+
+            <h3></h3>
+
+            <p class="menu-product-description"></p>
+
+            <div class="menu-product-bottom">
+
+                <span class="menu-product-price"></span>
+
+                <button type="button"
+                        class="add-to-cart-button">
+                    <span>+</span> Thêm vào giỏ
+                </button>
+
+            </div>
+
+        </div>
+
+    `;
+
+    // Hiển thị hình ảnh
+    const image = card.querySelector("img");
+
+    image.alt = product.productName;
+
+    // Xử lý khi đường dẫn ảnh bị lỗi
+    image.addEventListener("error", function () {
+
+        image.src = "/images/logo.jpg";
+
+    }, { once: true });
+
+    // Sử dụng ảnh mặc định nếu không có ảnh
+    image.src = product.imageUrl?.trim()
+        || "/images/logo.jpg";
+
+    // Hiển thị tên danh mục
+    card.querySelector(
+        ".menu-product-category"
+    ).textContent = product.categoryName;
+
+    // Hiển thị tên sản phẩm
+    card.querySelector(
+        "h3"
+    ).textContent = product.productName;
+
+    // Hiển thị mô tả
+    card.querySelector(
+        ".menu-product-description"
+    ).textContent = product.description || "";
+
+    // Hiển thị giá tiền
+    card.querySelector(
+        ".menu-product-price"
+    ).textContent =
+        Number(product.price).toLocaleString("vi-VN") + " đ";
+
+    return card;
+}
+// ==============================
+// HIỂN THỊ DANH SÁCH SẢN PHẨM
+// ==============================
+
+function renderProducts(products) {
+
+    const grids = document.querySelectorAll(
+        ".menu-product-grid"
+    );
+
+    // Xóa dữ liệu cũ
+    grids.forEach(function (grid) {
+        grid.replaceChildren();
+    });
+
+    // Duyệt danh sách sản phẩm
+    products.forEach(function (product) {
+
+        const grid = document.querySelector(
+            `.menu-product-grid[data-category="${product.categoryId}"]`
+        );
+
+        if (!grid) {
+            return;
+        }
+
+        const card = createProductCard(product);
+
+        grid.appendChild(card);
+
+    });
+
+}
+function initMenu() {
 
     const categoryButtons = document.querySelectorAll(
         ".category-button"
@@ -111,45 +262,16 @@ document.addEventListener("DOMContentLoaded", function () {
     searchInput.addEventListener("input", filterProducts);
 
     // Hiển thị dự phòng nếu ảnh bị lỗi
-    document.querySelectorAll(".menu-product-image img")
-        .forEach(function (img) {
-
-            function showFallback() {
-
-                const placeholder = document.createElement("div");
-                placeholder.className = "menu-placeholder";
-
-                const name = document.createElement("span");
-                name.textContent = "PHÚC LONG";
-
-                const subtitle = document.createElement("small");
-                subtitle.textContent = "COFFEE & TEA";
-
-                placeholder.append(name, subtitle);
-
-                img.replaceWith(placeholder);
-            }
-
-            img.addEventListener("error", showFallback, {
-                once: true
-            });
-
-            if (img.complete && img.naturalWidth === 0) {
-                showFallback();
-            }
-
-        });
-
+    
     // Khởi tạo
-    filterProducts();
+        filterProducts();
 
-});
+}
 /* =========================
    SHOPPING CART
 ========================= */
 
-document.addEventListener("DOMContentLoaded", function () {
-
+function initCart() {
     const CART_KEY = "phuclong_cart";
 
     const cartCount = document.getElementById("cartCount");
@@ -329,5 +451,69 @@ document.addEventListener("DOMContentLoaded", function () {
             updateCartCount();
         }
     });
+
+}
+// ==============================
+// KHỞI TẠO TRANG THỰC ĐƠN
+// ==============================
+
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const loading = document.getElementById(
+        "loadingProducts"
+    );
+
+    const errorMessage = document.getElementById(
+        "productError"
+    );
+
+    const emptyProducts = document.getElementById(
+        "emptyProducts"
+    );
+
+    try {
+
+        // Lấy sản phẩm từ API
+        const products = await fetchProducts();
+
+        // Hiển thị sản phẩm
+        renderProducts(products);
+
+        // Xử lý trường hợp không có sản phẩm
+        if (products.length === 0) {
+
+            emptyProducts.textContent =
+                "Hiện tại chưa có sản phẩm nào.";
+
+        }
+
+        // Khởi tạo tìm kiếm và lọc danh mục
+        initMenu();
+
+        // Khởi tạo chức năng giỏ hàng
+        initCart();
+
+    } catch (error) {
+
+        console.error("Lỗi tải thực đơn:", error);
+
+        errorMessage.hidden = false;
+
+        emptyProducts.hidden = true;
+
+        document.querySelectorAll(
+            ".category-section-menu"
+        ).forEach(function (section) {
+
+            section.hidden = true;
+
+        });
+
+    } finally {
+
+        // Ẩn thông báo đang tải
+        loading.hidden = true;
+
+    }
 
 });

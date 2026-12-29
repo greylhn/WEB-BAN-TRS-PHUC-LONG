@@ -1,5 +1,6 @@
-package com.phuclong.config;
 
+package com.phuclong.config;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -33,7 +34,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
+        .requestMatchers(HttpMethod.GET, "/api/products").permitAll()
+        .requestMatchers(
                                 "/", "/home", "/products/**",
                                 "/login", "/register", "/403", "/error",
                                 "/css/**", "/js/**", "/images/**"

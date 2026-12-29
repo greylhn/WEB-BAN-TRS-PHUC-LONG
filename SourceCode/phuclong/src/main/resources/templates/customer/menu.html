@@ -111,87 +111,37 @@
         <p id="productCount" class="product-count"></p>
 
         <!-- HIỂN THỊ THEO TỪNG DANH MỤC -->
-        <section class="category-section-menu"
-                 th:each="category : ${categories}"
-                 th:attr="data-category=${category.categoryId}">
+<section class="category-section-menu"
+         th:each="category : ${categories}"
+         th:attr="data-category=${category.categoryId}">
 
-            <div class="category-heading">
+    <div class="category-heading">
 
-                <h2 th:text="${category.categoryName}">
-                    Tên danh mục
-                </h2>
+        <h2 th:text="${category.categoryName}">
+            Tên danh mục
+        </h2>
 
-                <div class="category-line"></div>
+        <div class="category-line"></div>
 
-            </div>
+    </div>
 
-            <div class="menu-product-grid">
+    <!-- JavaScript sẽ đưa sản phẩm vào đây -->
+    <div class="menu-product-grid"
+         th:attr="data-category=${category.categoryId}">
+    </div>
 
-                <article class="menu-product-card"
-                         th:each="product : ${products}"
-                         th:if="${product.category.categoryId == category.categoryId}"
-                         th:attr="data-id=${product.productId},
-                                  data-name=${product.productName},
-                                  data-category=${category.categoryId},
-                                  data-price=${product.price}">
+</section>
 
-                    <!-- HÌNH ẢNH -->
-                    <div class="menu-product-image">
+<!-- THÔNG BÁO TẢI DỮ LIỆU -->
+<p id="loadingProducts" class="empty-menu">
+    Đang tải danh sách sản phẩm...
+</p>
 
-                        <img th:if="${product.imageUrl != null
-                                     and !#strings.isEmpty(product.imageUrl)}"
-                             th:src="${product.imageUrl}"
-                             th:alt="${product.productName}"
-                             loading="lazy">
-
-                        <div th:unless="${product.imageUrl != null
-                                         and !#strings.isEmpty(product.imageUrl)}"
-                             class="menu-placeholder">
-
-                            <span>PHÚC LONG</span>
-                            <small>COFFEE &amp; TEA</small>
-
-                        </div>
-
-                    </div>
-
-                    <!-- THÔNG TIN SẢN PHẨM -->
-                    <div class="menu-product-info">
-
-    <span class="menu-product-category"
-          th:text="${category.categoryName}">
-        Danh mục
-    </span>
-
-                        <h3 th:text="${product.productName}">
-                            Tên sản phẩm
-                        </h3>
-
-                        <p class="menu-product-description"
-                           th:text="${product.description}">
-                            Mô tả sản phẩm
-                        </p>
-
-                        <div class="menu-product-bottom">
-
-        <span class="menu-product-price"
-              th:text="${#numbers.formatDecimal(
-                  product.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">
-        </span>
-
-                            <button type="button" class="add-to-cart-button">
-                                <span>+</span> Thêm vào giỏ
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-            </div>
-
-        </section>
+<!-- THÔNG BÁO LỖI -->
+<p id="productError" class="empty-menu"
+   role="alert" hidden>
+    Không thể tải danh sách sản phẩm.
+</p>
 
         <p id="emptyProducts" class="empty-menu" hidden>
             Không tìm thấy thức uống phù hợp.
