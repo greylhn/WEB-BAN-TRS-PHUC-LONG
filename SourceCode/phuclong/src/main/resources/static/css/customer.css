@@ -1264,3 +1264,127 @@
 #checkoutMessage:empty {
     display: none;
 }
+/* ==============================
+   RESPONSIVE GIAO DIỆN KHÁCH HÀNG
+================================= */
+
+@media (max-width: 600px) {
+
+    /* Thanh điều hướng */
+    .header-container {
+        padding: 12px 14px;
+        gap: 12px;
+    }
+
+    .navigation {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: center;
+        gap: 4px;
+        padding: 6px 0;
+        overflow-x: visible;
+    }
+
+    .navigation a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: 40px;
+        font-size: 10px;
+        letter-spacing: 0;
+        white-space: normal;
+        line-height: 1.4;
+    }
+
+    /* Logo */
+    .logo-main {
+        font-size: 23px;
+    }
+
+    .logo-sub {
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    /* Nút giỏ hàng */
+    .cart-link {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    /* Tiêu đề thực đơn */
+    .menu-title h2 {
+        font-size: 25px;
+        line-height: 1.4;
+    }
+
+    /* Thanh tìm kiếm */
+    #searchInput {
+        width: 100%;
+        font-size: 16px;
+    }
+
+    /* Nút tăng giảm số lượng */
+    .quantity-button {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+        border-radius: 8px;
+    }
+
+    .quantity-value {
+        min-width: 24px;
+        text-align: center;
+        font-size: 15px;
+    }
+
+    /* Nút xóa sản phẩm */
+    .remove-item-button {
+        font-size: 13px;
+        padding: 8px 0;
+    }
+
+    /* Form thanh toán */
+    .checkout-form-group input,
+    .checkout-form-group textarea {
+        font-size: 16px;
+    }
+
+    /* Nút đặt hàng và thanh toán */
+    #placeOrderButton,
+    #checkoutButton {
+        width: 100%;
+        min-height: 48px;
+        font-size: 15px;
+    }
+
+}
+
+/* Điện thoại màn hình nhỏ */
+
+@media (max-width: 360px) {
+
+    .navigation {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+    }
+
+    .navigation a {
+        font-size: 11px;
+    }
+
+    .logo-main {
+        font-size: 20px;
+    }
+
+    .cart-link {
+        padding: 8px 10px;
+    }
+
+    .menu-title h2 {
+        font-size: 22px;
+    }
+
+}
