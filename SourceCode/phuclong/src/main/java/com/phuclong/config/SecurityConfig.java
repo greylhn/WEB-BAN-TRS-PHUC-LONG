@@ -11,7 +11,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * Spring Security configuration enforcing role-based access control
- * for ADMIN, MANAGER, EMPLOYEE, and CUSTOMER roles from the database.
+ * for ADMIN, MANAGER, STAFF/EMPLOYEE, and CUSTOMER roles from the database.
  */
 @Configuration
 @EnableWebSecurity
@@ -40,7 +40,7 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/staff/reports/**", "/staff/history/**").hasAnyRole("MANAGER", "ADMIN")
-                        .requestMatchers("/staff/**").hasAnyRole("EMPLOYEE", "MANAGER", "ADMIN")
+                        .requestMatchers("/staff/**").hasAnyRole("STAFF", "EMPLOYEE", "MANAGER", "ADMIN")
                         .requestMatchers("/cart/**", "/checkout/**", "/account/**").authenticated()
                         .anyRequest().authenticated()
                 )

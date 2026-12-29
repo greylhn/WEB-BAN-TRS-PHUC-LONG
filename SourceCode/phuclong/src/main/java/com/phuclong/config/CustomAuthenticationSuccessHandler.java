@@ -38,8 +38,11 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toSet());
 
-        if (roles.contains("ROLE_ADMIN") || roles.contains("ROLE_MANAGER") || roles.contains("ROLE_EMPLOYEE")) {
+        if (roles.contains("ROLE_ADMIN") || roles.contains("ROLE_MANAGER")) {
             return "/staff/dashboard";
+        }
+        if (roles.contains("ROLE_STAFF") || roles.contains("ROLE_EMPLOYEE")) {
+            return "/staff/orders";
         }
         return "/";
     }

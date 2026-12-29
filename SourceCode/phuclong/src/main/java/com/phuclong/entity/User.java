@@ -6,39 +6,38 @@ import org.hibernate.annotations.Nationalized;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "users")
+@Table(name = "Users")
 public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_id")
+    @Column(name = "UserId")
     private Integer userId;
 
     // Nhiều User có thể thuộc cùng một Role
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "role_id", nullable = false)
+    @Embedded
     private Role role;
 
-    @Column(name = "username", nullable = false, unique = true)
+    @Column(name = "Username", nullable = false, unique = true, length = 50)
     private String username;
 
-    @Column(name = "password", nullable = false)
+    @Column(name = "PasswordHash", nullable = false, length = 100)
     private String password;
 
     @Nationalized
-    @Column(name = "full_name", nullable = false, length = 150)
+    @Column(name = "FullName", nullable = false, length = 120)
     private String fullName;
 
-    @Column(name = "email", unique = true)
+    @Column(name = "Email", length = 120)
     private String email;
 
-    @Column(name = "phone")
+    @Column(name = "Phone", length = 20)
     private String phone;
 
-    @Column(name = "is_active", nullable = false)
+    @Column(name = "IsActive", nullable = false)
     private Boolean isActive;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "CreatedAt", nullable = false)
     private LocalDateTime createdAt;
 
     public User() {

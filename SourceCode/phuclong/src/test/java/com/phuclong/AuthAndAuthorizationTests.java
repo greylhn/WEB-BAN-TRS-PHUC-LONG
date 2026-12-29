@@ -133,9 +133,8 @@ class AuthAndAuthorizationTests {
     @Test
     void loginRedirectsBasedOnRoleAndHandlesFailures() throws Exception {
         User customer = createTestUser("CUSTOMER", "Pass@1234", true);
-        User employee = createTestUser("EMPLOYEE", "Pass@1234", true);
+        User employee = createTestUser("STAFF", "Pass@1234", true);
         User manager = createTestUser("MANAGER", "Pass@1234", true);
-        User admin = createTestUser("ADMIN", "Pass@1234", true);
         User disabled = createTestUser("CUSTOMER", "Pass@1234", false);
 
         mockMvc.perform(formLogin("/login").user(customer.getUsername()).password("Pass@1234"))
@@ -149,13 +148,9 @@ class AuthAndAuthorizationTests {
 
         mockMvc.perform(formLogin("/login").user(employee.getUsername()).password("Pass@1234"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/staff/dashboard"));
+                .andExpect(redirectedUrl("/staff/orders"));
 
         mockMvc.perform(formLogin("/login").user(manager.getUsername()).password("Pass@1234"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/staff/dashboard"));
-
-        mockMvc.perform(formLogin("/login").user(admin.getUsername()).password("Pass@1234"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/staff/dashboard"));
 

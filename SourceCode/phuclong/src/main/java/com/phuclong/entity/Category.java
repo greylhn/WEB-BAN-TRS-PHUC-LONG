@@ -2,27 +2,30 @@
 package com.phuclong.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Nationalized;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "categories")
+@Table(name = "Categories")
 public class Category {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "category_id")
+    @Column(name = "CategoryId")
     private Integer categoryId;
 
-    @Column(name = "category_name", nullable = false, unique = true)
+    @Nationalized
+    @Column(name = "CategoryName", nullable = false, length = 100)
     private String categoryName;
 
-    @Column(name = "description")
+    @Nationalized
+    @Column(name = "Description", length = 500)
     private String description;
 
-    @Column(name = "is_active", nullable = false)
+    @Column(name = "IsActive", nullable = false)
     private Boolean isActive;
 
-    @Column(name = "created_at", nullable = false)
+    @Transient
     private LocalDateTime createdAt;
 
     public Category() {

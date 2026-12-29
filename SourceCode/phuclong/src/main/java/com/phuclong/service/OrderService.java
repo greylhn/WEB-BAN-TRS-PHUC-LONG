@@ -40,14 +40,19 @@ public class OrderService {
             throw new BadRequestException("Đơn hàng phải có ít nhất 1 sản phẩm");
         }
         Order order = new Order();
-        order.setUser(currentUser());
+        User user = currentUser();
+        order.setUser(user);
+        order.setCustomerName(request.getCustomerName() != null && !request.getCustomerName().isBlank()
+                ? request.getCustomerName().trim() : user.getFullName());
+        order.setPhone(request.getPhone() != null && !request.getPhone().isBlank()
+                ? request.getPhone().trim() : user.getPhone());
         LocalDateTime now = LocalDateTime.now();
         order.setOrderDate(now);
         order.setCreatedAt(now);
         order.setOrderType(request.getOrderType() == null || request.getOrderType().isBlank()
                 ? "DELIVERY" : request.getOrderType().trim().toUpperCase());
         order.setOrderStatus(OrderStatus.PENDING.name());
-        order.setDeliveryAddress(request.getDeliveryAddress());
+        order.setDeliveryAddress(request.getDeliveryAddress() == null ? "" : request.getDeliveryAddress());
         order.setNote(request.getNote());
 
         BigDecimal total = BigDecimal.ZERO;
@@ -65,6 +70,7 @@ public class OrderService {
             detail.setProduct(product);
             detail.setQuantity(item.getQuantity());
             detail.setUnitPrice(product.getPrice());
+            detail.setBasePrice(product.getPrice());
             detail.setSubtotal(subtotal);
             detail.setSize(item.getSize());
             detail.setSugarLevel(item.getSugarLevel());
@@ -85,7 +91,7 @@ public class OrderService {
     @Transactional(readOnly = true)
     public OrderResponse getOrderForCustomer(Integer id) {
         Order order = findOrder(id);
-        if (!order.getUser().getUserId().equals(currentUser().getUserId())) {
+        if (order.getUser() == null || !order.getUser().getUserId().equals(currentUser().getUserId())) {
             throw new ResourceNotFoundException("Không tìm thấy đơn hàng");
         }
         return toResponse(order);
@@ -147,10 +153,12 @@ public class OrderService {
             response.setCustomerName(user.getFullName());
             response.setPhone(user.getPhone());
         }
+        if (order.getCustomerName() != null) response.setCustomerName(order.getCustomerName());
+        if (order.getPhone() != null) response.setPhone(order.getPhone());
         response.setOrderType(order.getOrderType());
         response.setDeliveryAddress(order.getDeliveryAddress());
         response.setOrderDate(order.getOrderDate());
-        response.setCreatedAt(order.getCreatedAt());
+        response.setCreatedAt(order.getCreatedAt() != null ? order.getCreatedAt() : order.getOrderDate());
         response.setOrderStatus(order.getOrderStatus());
         try { response.setStatusLabel(OrderStatus.valueOf(order.getOrderStatus()).getDisplayName()); }
         catch (RuntimeException ignored) { response.setStatusLabel(order.getOrderStatus()); }

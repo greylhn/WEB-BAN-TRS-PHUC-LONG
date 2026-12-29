@@ -3,19 +3,16 @@ package com.phuclong.entity;
 
 import jakarta.persistence.*;
 
-@Entity
-@Table(name = "roles")
+@Embeddable
 public class Role {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "role_id")
+    @Transient
     private Integer roleId;
 
-    @Column(name = "role_name", nullable = false, unique = true)
+    @Column(name = "Role", nullable = false, length = 20)
     private String roleName;
 
-    @Column(name = "description")
+    @Transient
     private String description;
 
     // Constructor mặc định

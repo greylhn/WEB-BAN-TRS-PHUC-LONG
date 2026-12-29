@@ -56,7 +56,7 @@
         <div class="denied-actions">
             <a th:href="@{/}" class="primary-button" style="margin-top:0;">VỀ TRANG CHỦ</a>
             <a th:href="@{/staff/dashboard}"
-               sec:authorize="hasAnyRole('EMPLOYEE', 'MANAGER', 'ADMIN')"
+               sec:authorize="hasAnyRole('STAFF', 'EMPLOYEE', 'MANAGER', 'ADMIN')"
                class="outline-button">VỀ TRANG NHÂN VIÊN</a>
         </div>
     </div>

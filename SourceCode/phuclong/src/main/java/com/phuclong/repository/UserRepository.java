@@ -11,10 +11,10 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User, Integer> {
 
-    @Query("SELECT u FROM User u JOIN FETCH u.role WHERE u.username = :username")
+    @Query("SELECT u FROM User u WHERE u.username = :username")
     Optional<User> findByUsernameWithRole(@Param("username") String username);
 
-    @Query("SELECT u FROM User u JOIN FETCH u.role WHERE LOWER(u.username) = LOWER(:identifier) OR LOWER(u.email) = LOWER(:identifier)")
+    @Query("SELECT u FROM User u WHERE LOWER(u.username) = LOWER(:identifier) OR LOWER(u.email) = LOWER(:identifier)")
     Optional<User> findByUsernameOrEmailWithRole(@Param("identifier") String identifier);
 
     boolean existsByUsernameIgnoreCase(String username);

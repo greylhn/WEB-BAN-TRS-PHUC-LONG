@@ -36,12 +36,31 @@ public class CustomUserDetails implements UserDetails {
     }
 
     public String getRoleDescription() {
-        return user.getRole() != null ? user.getRole().getDescription() : "";
+        String stored = user.getRole() != null ? user.getRole().getDescription() : null;
+        if (stored != null && !stored.isBlank() && !stored.equalsIgnoreCase(roleName)) {
+            return stored;
+        }
+        return switch (roleName) {
+            case "ADMIN" -> "Quản trị viên";
+            case "MANAGER" -> "Quản lý cửa hàng";
+            case "STAFF", "EMPLOYEE" -> "Nhân viên cửa hàng";
+            case "CUSTOMER" -> "Khách hàng";
+            default -> roleName;
+        };
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_" + roleName));
+        List<String> roles = switch (roleName) {
+            case "STAFF", "EMPLOYEE" -> List.of("STAFF", "EMPLOYEE");
+            case "MANAGER" -> List.of("MANAGER");
+            case "ADMIN" -> List.of("ADMIN", "MANAGER");
+            case "CUSTOMER" -> List.of("CUSTOMER");
+            default -> List.of(roleName);
+        };
+        return roles.stream()
+                .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                .toList();
     }
 
     @Override

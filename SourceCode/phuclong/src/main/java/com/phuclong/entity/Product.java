@@ -2,39 +2,43 @@
 package com.phuclong.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Nationalized;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "products")
+@Table(name = "Products")
 public class Product {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "product_id")
+    @Column(name = "ProductId")
     private Integer productId;
 
     // Nhiều sản phẩm thuộc một danh mục
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id", nullable = false)
+    @JoinColumn(name = "CategoryId", nullable = false)
     private Category category;
 
-    @Column(name = "product_name", nullable = false, length = 150)
+    @Nationalized
+    @Column(name = "ProductName", nullable = false, length = 150)
     private String productName;
 
-    @Column(name = "description", length = 500)
+    @Nationalized
+    @Column(name = "Description", length = 1000)
     private String description;
 
-    @Column(name = "price", nullable = false, precision = 12, scale = 2)
+    @Column(name = "Price", nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
-    @Column(name = "image_url", length = 500)
+    @Nationalized
+    @Column(name = "ImageUrl", length = 500)
     private String imageUrl;
 
-    @Column(name = "is_available", nullable = false)
+    @Column(name = "IsAvailable", nullable = false)
     private Boolean isAvailable;
 
-    @Column(name = "created_at", nullable = false)
+    @Transient
     private LocalDateTime createdAt;
 
     public Product() {

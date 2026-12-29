@@ -30,7 +30,7 @@
             <a th:href="@{/login}" sec:authorize="isAnonymous()" class="account-link">Đăng nhập</a>
             <a th:href="@{/register}" sec:authorize="isAnonymous()" class="account-link">Đăng ký</a>
             <a th:href="@{/staff/dashboard}"
-               sec:authorize="hasAnyRole('EMPLOYEE', 'MANAGER', 'ADMIN')"
+               sec:authorize="hasAnyRole('STAFF', 'EMPLOYEE', 'MANAGER', 'ADMIN')"
                class="account-link">Quản lý POS</a>
             <span sec:authorize="isAuthenticated()" class="account-link"
                   th:text="${staffName != null ? staffName : currentUsername}">Tài khoản</span>

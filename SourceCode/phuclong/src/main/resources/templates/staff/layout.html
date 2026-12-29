@@ -152,7 +152,8 @@
                 </button>
 
                 <a th:href="@{/staff/profile}" class="user-profile">
-                    <div class="user-avatar">NV</div>
+                    <div class="user-avatar"
+                         th:text="${currentRole == 'MANAGER' or currentRole == 'ADMIN'} ? 'QL' : 'NV'">NV</div>
                     <div class="user-details">
                         <strong th:text="${staffName != null ? staffName : 'Nhân viên'}">Nhân viên</strong>
                         <small th:text="${staffRoleDesc != null ? staffRoleDesc : 'Nhân viên cửa hàng'}">Nhân viên cửa hàng</small>

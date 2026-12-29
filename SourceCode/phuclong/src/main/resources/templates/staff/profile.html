@@ -25,7 +25,8 @@
                         <i class="fa-solid fa-user"></i>
                     </div>
                     <h3 th:text="${staffName != null ? staffName : 'Nhân viên Phúc Long'}">Nhân viên Phúc Long</h3>
-                    <span class="profile-role">Nhân viên cửa hàng</span>
+                    <span class="profile-role"
+                          th:text="${staffRoleDesc != null ? staffRoleDesc : 'Nhân viên cửa hàng'}">Nhân viên cửa hàng</span>
                     <div class="profile-status"><span></span> Tài khoản đang hoạt động</div>
                 </article>
 
