@@ -81,6 +81,10 @@
 <h3>Danh sách đơn hàng</h3>
 <span id="resultCount">0 đơn hàng</span>
 </div>
+<p id="orderLoadError"
+   role="alert"
+   style="color: #c0392b; text-align: center;">
+</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -106,65 +110,119 @@
 </div>
 </section>
 <script>
-    // DỮ LIỆU MẪU - CHƯA KẾT NỐI DATABASE
-    const sampleOrders = [
-        {
-            id: "DH1001",
-            customer: "Nguyễn Văn An",
-            time: "21/11/2026 09:30",
-            date: "2026-11-21",
-            total: 75000,
-            status: "PENDING"
-        },
-        {
-            id: "DH1002",
-            customer: "Trần Thị Bình",
-            time: "21/11/2026 10:15",
-            date: "2026-11-21",
-            total: 120000,
-            status: "CONFIRMED"
-        },
-        {
-            id: "DH1003",
-            customer: "Lê Hoàng Nam",
-            time: "21/11/2026 10:45",
-            date: "2026-11-21",
-            total: 95000,
-            status: "PREPARING"
-        },
-        {
-            id: "DH1004",
-            customer: "Phạm Minh Anh",
-            time: "21/11/2026 11:20",
-            date: "2026-11-21",
-            total: 65000,
-            status: "READY"
-        },
-        {
-            id: "DH1005",
-            customer: "Nguyễn Thị Hoa",
-            time: "21/11/2026 12:00",
-            date: "2026-11-21",
-            total: 145000,
-            status: "DELIVERING"
-        },
-        {
-            id: "DH1006",
-            customer: "Trần Quốc Bảo",
-            time: "21/11/2026 13:10",
-            date: "2026-11-21",
-            total: 85000,
-            status: "COMPLETED"
-        },
-        {
-            id: "DH1007",
-            customer: "Đỗ Minh Tuấn",
-            time: "21/11/2026 14:00",
-            date: "2026-11-21",
-            total: 55000,
-            status: "CANCELLED"
+    // ==============================
+// DANH SÁCH ĐƠN HÀNG TỪ DATABASE
+// ==============================
+
+let orders = [];
+let isLoadingOrders = false;
+
+// ==============================
+// LẤY ĐƠN HÀNG TỪ BACKEND
+// ==============================
+
+async function fetchStaffOrders() {
+
+    if (isLoadingOrders) {
+        return;
+    }
+
+    isLoadingOrders = true;
+
+    try {
+
+        const response = await fetch("/api/staff/orders", {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            cache: "no-store"
+        });
+
+        if (response.redirected ||
+            response.status === 401 ||
+            response.status === 403) {
+
+            throw new Error(
+                "Vui lòng đăng nhập lại bằng tài khoản nhân viên."
+            );
         }
-    ];
+
+        if (!response.ok) {
+            throw new Error(
+                "Không thể tải danh sách đơn hàng."
+            );
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error(
+                "Dữ liệu đơn hàng không hợp lệ."
+            );
+        }
+
+        // Chuyển dữ liệu API về cấu trúc giao diện
+        orders = data.map(function (order) {
+
+            const dateValue =
+                order.orderDate || order.createdAt;
+
+            return {
+
+                id: "DH" + order.orderId,
+
+                orderId: order.orderId,
+
+                customer:
+                    order.customerName || "Khách lẻ",
+
+                phone: order.phone || "",
+
+                address: order.deliveryAddress || "",
+
+                time: dateValue
+                    ? new Date(dateValue).toLocaleString("vi-VN")
+                    : "",
+
+                date: dateValue
+                    ? dateValue.substring(0, 10)
+                    : "",
+
+                total: Number(order.totalAmount),
+
+                status: order.orderStatus,
+
+                note: order.note || "",
+
+                items: order.items || []
+
+            };
+
+        });
+
+        // Cập nhật thống kê
+        updateStatistics();
+
+        // Hiển thị danh sách đơn hàng
+        renderOrders();
+
+        document.getElementById("orderLoadError")
+            .textContent = "";
+
+    } catch (error) {
+
+        console.error("Lỗi tải đơn hàng:", error);
+
+        document.getElementById("orderLoadError")
+            .textContent = error.message;
+
+    } finally {
+
+        isLoadingOrders = false;
+
+    }
+}
 
     const statusNames = {
         PENDING: "Chờ xác nhận",
@@ -195,19 +253,19 @@
 
     function updateStatistics() {
         document.getElementById("totalOrders").textContent =
-            sampleOrders.length;
+            orders.length;
 
         document.getElementById("pendingOrders").textContent =
-            sampleOrders.filter(o => o.status === "PENDING").length;
+            orders.filter(o => o.status === "PENDING").length;
 
         document.getElementById("processingOrders").textContent =
-            sampleOrders.filter(o =>
+            orders.filter(o =>
                 ["CONFIRMED", "PREPARING", "READY", "DELIVERING"]
                     .includes(o.status)
             ).length;
 
         document.getElementById("completedOrders").textContent =
-            sampleOrders.filter(o => o.status === "COMPLETED").length;
+            orders.filter(o => o.status === "COMPLETED").length;
     }
 
     function renderOrders() {
@@ -217,7 +275,7 @@
         const status = document.getElementById("statusFilter").value;
         const date = document.getElementById("dateFilter").value;
 
-        const filteredOrders = sampleOrders.filter(order => {
+        const filteredOrders = orders.filter(order => {
             const matchesKeyword =
                 order.id.toLowerCase().includes(keyword) ||
                 order.customer.toLowerCase().includes(keyword);
@@ -253,7 +311,7 @@
 
                 tr.innerHTML = `
                     <td><strong>${order.id}</strong></td>
-                    <td>${order.customer}</td>
+                    <td class="order-customer"></td>
                     <td>${order.time}</td>
                     <td><strong>${formatMoney(order.total)}</strong></td>
                     <td>
@@ -270,6 +328,8 @@
                         </button>
                     </td>
                 `;
+                tr.querySelector(".order-customer").textContent =
+                order.customer;
 
                 tbody.appendChild(tr);
             });
@@ -287,7 +347,7 @@
     }
 
     function viewOrder(id) {
-        const order = sampleOrders.find(o => o.id === id);
+        const order = orders.find(o => o.id === id);
 
         if (order) {
             alert(
@@ -327,8 +387,26 @@
         renderOrders();
     });
 
-    updateStatistics();
-    renderOrders();
+    // Tải đơn hàng khi mở trang
+fetchStaffOrders();
+
+// Tự động cập nhật đơn hàng sau mỗi 10 giây
+setInterval(function () {
+
+    if (!document.hidden) {
+        fetchStaffOrders();
+    }
+
+}, 10000);
+
+// Cập nhật khi nhân viên quay lại trang
+document.addEventListener("visibilitychange", function () {
+
+    if (!document.hidden) {
+        fetchStaffOrders();
+    }
+
+});
 </script>
 </th:block>
 </body>
