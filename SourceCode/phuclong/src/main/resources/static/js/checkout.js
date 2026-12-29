@@ -1,6 +1,8 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     const CART_KEY = "phuclong_cart";
+    let isSubmitting = false;
+    let orderCompleted = false;
 
     // ==============================
     // KHAI BÁO CÁC PHẦN TỬ HTML
@@ -665,9 +667,12 @@ document.addEventListener("DOMContentLoaded", function () {
     // XỬ LÝ NÚT ĐẶT HÀNG
     // ==============================
 
-    checkoutForm.addEventListener("submit", function (event) {
+   checkoutForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
+        if (isSubmitting || orderCompleted) {
+        return;
+        }
 
         showMessage("", "");
 
@@ -730,18 +735,137 @@ document.addEventListener("DOMContentLoaded", function () {
         const orderJson = JSON.stringify(orderData);
 
         // ==============================
-        // CHỜ TÍCH HỢP API NGƯỜI 4
-        // POST /api/orders
-        // ==============================
+// GỬI ĐƠN HÀNG ĐẾN BACKEND
+// ==============================
 
-        // Hiện tại chưa gửi đơn hàng thật.
-        // Không xóa giỏ hàng khi chưa có
-        // phản hồi thành công từ Backend.
+isSubmitting = true;
+
+const originalText = placeOrderButton.textContent;
+
+placeOrderButton.disabled = true;
+placeOrderButton.textContent = "Đang xử lý...";
+
+try {
+
+    // Lấy CSRF Token
+    const csrfToken = document.querySelector(
+        'meta[name="_csrf"]'
+    ).content;
+
+    const csrfHeader = document.querySelector(
+        'meta[name="_csrf_header"]'
+    ).content;
+
+    // Gửi yêu cầu tạo đơn hàng
+    const response = await fetch("/api/orders", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json",
+            [csrfHeader]: csrfToken
+        },
+
+        body: orderJson
+
+    });
+
+    // Kiểm tra phiên đăng nhập
+    if (
+        response.redirected ||
+        response.status === 401 ||
+        response.status === 403
+    ) {
 
         showMessage(
-            "Thông tin đúng định dạng. Dữ liệu đơn hàng đã được chuẩn bị, chưa gửi đến hệ thống.",
-            "success"
+            "Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.",
+            "error"
         );
+
+        return;
+    }
+
+    // Nhận dữ liệu phản hồi từ Backend
+    const result = await response.json();
+
+    // Xử lý lỗi từ Backend
+    if (!response.ok) {
+
+        const errorMessage =
+            Object.values(result.fieldErrors || {}).join(" ") ||
+            result.message ||
+            "Đặt hàng thất bại. Vui lòng thử lại.";
+
+        showMessage(errorMessage, "error");
+
+        return;
+    }
+
+    // Kiểm tra mã đơn hàng
+    if (!result.orderId) {
+
+        showMessage(
+            "Chưa nhận được mã đơn hàng. Vui lòng kiểm tra trước khi đặt lại.",
+            "error"
+        );
+
+        return;
+    }
+
+    // ==============================
+    // ĐẶT HÀNG THÀNH CÔNG
+    // ==============================
+
+    orderCompleted = true;
+
+    // Xóa giỏ hàng sau khi tạo đơn thành công
+    localStorage.removeItem(CART_KEY);
+
+    // Cập nhật giao diện giỏ hàng
+    renderCheckout();
+
+    // Xóa thông tin trong biểu mẫu
+    checkoutForm.reset();
+
+    // Lấy trạng thái đơn hàng
+    const status =
+        result.statusLabel ||
+        result.orderStatus ||
+        "Chờ xác nhận";
+
+    // Hiển thị thông báo thành công
+    showMessage(
+        "Đặt hàng thành công! " +
+        "Mã đơn hàng: #" + result.orderId +
+        " | Trạng thái: " + status +
+        " | Tổng tiền: " + formatMoney(result.totalAmount),
+        "success"
+    );
+
+    placeOrderButton.textContent = "Đã đặt hàng";
+
+} catch (error) {
+
+    console.error("Lỗi xử lý đơn hàng:", error);
+
+    showMessage(
+        "Chưa nhận được xác nhận từ máy chủ. Vui lòng kiểm tra đơn hàng trước khi đặt lại.",
+        "error"
+    );
+
+} finally {
+
+    isSubmitting = false;
+
+    // Cho phép đặt lại nếu chưa thành công
+    if (!orderCompleted) {
+
+        placeOrderButton.disabled = getCart().length === 0;
+        placeOrderButton.textContent = originalText;
+
+    }
+
+}
 
     });
 
